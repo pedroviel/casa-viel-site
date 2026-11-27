@@ -7,6 +7,23 @@
   const heroImg = document.querySelector('.hero .arch img');
   const big = document.querySelector('.big');
 
+  // favicon redondo na aba (mantém o quadrado no HTML para o Google)
+  const fav = document.querySelector('link[rel="icon"]');
+  if (fav) {
+    const img = new Image();
+    img.onload = () => {
+      const s = 64, c = document.createElement('canvas');
+      c.width = c.height = s;
+      const ctx = c.getContext('2d');
+      ctx.beginPath();
+      ctx.arc(s / 2, s / 2, s / 2, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.drawImage(img, 0, 0, s, s);
+      fav.href = c.toDataURL('image/png');
+    };
+    img.src = fav.href;
+  }
+
   // menu hambúrguer em tela cheia
   const burger = document.querySelector('.burger'), menu = document.getElementById('menu');
   const setMenu = open => {
