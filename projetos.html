@@ -112,7 +112,6 @@
 </section>
 </main>
 
-<!-- Contato + rodapé: igual em todas as páginas -->
 <section class="ct" id="contato">
   <div class="grid">
     <div>
@@ -121,21 +120,17 @@
     </div>
     <div class="fwrap">
     <form class="f" action="https://api.web3forms.com/submit" method="POST">
-      <!-- Chave gratuita em https://web3forms.com (informe o e-mail que vai receber as mensagens) -->
-      <input type="hidden" name="access_key" value="f2744cee-334d-41e3-ae6d-51c49bba4dc0">
+      <input type="hidden" name="access_key" value="636b3c5b-1203-4139-893b-cbfcbd4542bd">
       <input type="hidden" name="subject" value="Novo contato pelo site da Casa Viel">
       <input type="hidden" name="from_name" value="Site Casa Viel">
-      <!-- Campo invisível contra spam (honeypot) -->
       <input type="checkbox" name="botcheck" class="hidden" style="display: none;">
       <label>Nome<input type="text" name="name" required minlength="2" autocomplete="name" placeholder="Seu nome completo"></label>
       <label>E-mail<input type="email" name="email" required autocomplete="email" placeholder="voce@email.com"></label>
       <label>Telefone<input type="tel" name="phone" required inputmode="tel" autocomplete="tel" pattern="[0-9()+\-\s]{8,}" placeholder="(00) 00000-0000"></label>
       <label>Mensagem<textarea name="message" rows="4" required minlength="10" placeholder="Conte sobre o espaço e o que você sonha para ele"></textarea></label>
-      <!-- Avisos de erro (preenchido pelo main.js) -->
       <div class="f-msg" role="alert" aria-live="polite"></div>
       <button type="submit" class="send"><span>Enviar Mensagem</span></button>
     </form>
-    <!-- Sucesso: aparece no lugar do formulário depois do envio -->
     <div class="f-ok" tabindex="-1" role="status" hidden>
       <h3>Mensagem enviada</h3>
       <p>Agradecemos o contato! Recebemos suas informações e retornaremos em breve.</p>
