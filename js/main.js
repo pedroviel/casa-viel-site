@@ -1,7 +1,49 @@
 /* Casa Viel: JS leve, sem bibliotecas, compartilhado pelas três páginas. */
 (() => {
+  const path = location.pathname;
+  const initialHash = location.hash.slice(1);
+  const cleanPath = /\/index\.html$/i.test(path) ? path.slice(0, -'index.html'.length) : path;
+  if (cleanPath !== path || initialHash) {
+    history.replaceState(history.state, '', cleanPath + location.search);
+  }
+  if (cleanPath === '/') {
+    try {
+      if (sessionStorage.getItem('cv')) document.documentElement.classList.add('seen');
+      else sessionStorage.setItem('cv', '1');
+    } catch (error) {}
+  }
+
   const $ = (s, r = document) => [...r.querySelectorAll(s)];
   const rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const scrollToTarget = id => {
+    const target = document.getElementById(id);
+    if (!target) return false;
+    if (id === 'contato') {
+      const nav = document.querySelector('.nav');
+      const headerHeight = nav ? nav.getBoundingClientRect().height : 0;
+      const top = target.getBoundingClientRect().top + window.scrollY - headerHeight;
+      window.scrollTo({ top, behavior: rm ? 'auto' : 'smooth' });
+    } else {
+      target.scrollIntoView({ behavior: rm ? 'auto' : 'smooth' });
+    }
+    return true;
+  };
+  const scrollKey = 'cv_scroll_target';
+  let pendingTarget = initialHash;
+  try {
+    const pending = sessionStorage.getItem(scrollKey);
+    if (pending) {
+      sessionStorage.removeItem(scrollKey);
+      const separator = pending.indexOf('\n');
+      if (separator >= 0 && pending.slice(0, separator) === location.pathname) {
+        pendingTarget = pending.slice(separator + 1);
+      }
+    }
+  } catch (error) {
+    console.warn('Could not restore the pending project section.', error);
+  }
+  if (pendingTarget) requestAnimationFrame(() => scrollToTarget(pendingTarget));
+
   const nav = document.querySelector('.nav');
   const hero = document.querySelector('.hero');
   const heroImg = document.querySelector('.hero .arch img');
@@ -27,6 +69,12 @@
   // menu hambúrguer em tela cheia
   const burger = document.querySelector('.burger'), menu = document.getElementById('menu');
   const setMenu = open => {
+    if (open) {
+      const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+      document.body.style.setProperty('--menu-scrollbar-width', scrollbarWidth + 'px');
+    } else {
+      document.body.style.removeProperty('--menu-scrollbar-width');
+    }
     document.body.classList.toggle('menu-open', open);
     menu.classList.toggle('open', open);
     menu.setAttribute('aria-hidden', !open);
@@ -36,6 +84,30 @@
   burger.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
   menu.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('open')) setMenu(false); });
+
+  $('a[href*="#"]').forEach(link => link.addEventListener('click', e => {
+    const url = new URL(link.href, location.href);
+    if (url.origin !== location.origin || !url.hash) return;
+    const id = url.hash.slice(1);
+    if (url.pathname === location.pathname) {
+      if (!document.getElementById(id)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (link.closest('.menu')) setMenu(false);
+      scrollToTarget(id);
+      return;
+    }
+    e.preventDefault();
+    e.stopPropagation();
+    if (link.closest('.menu')) setMenu(false);
+    try {
+      sessionStorage.setItem(scrollKey, url.pathname + '\n' + id);
+    } catch (error) {
+      location.assign(url.href);
+      return;
+    }
+    location.assign(url.pathname + url.search);
+  }));
 
   // manifesto (home): as palavras acendem conforme a rolagem
   let words = [];
@@ -258,7 +330,7 @@
       const i = figs().indexOf(f);
       if (i !== cur) return go(i);
       const a = f.querySelector('a');
-      if (a) location.href = a.href;
+      if (a) a.click();
     });
     upd();
   });
